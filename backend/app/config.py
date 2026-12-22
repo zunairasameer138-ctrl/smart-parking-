@@ -12,11 +12,16 @@ if not os.getenv("PARKING_DB"):
     except ImportError:
         pass
 
-DATABASE_URL = (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip()
+
+def _clean_env(name: str) -> str:
+    return os.getenv(name, "").strip().strip('"').strip("'")
+
+
+DATABASE_URL = _clean_env("DATABASE_URL") or _clean_env("POSTGRES_URL")
 DATABASE_URL_UNPOOLED = (
-    os.getenv("DATABASE_URL_UNPOOLED")
-    or os.getenv("POSTGRES_URL_NON_POOLING")
+    _clean_env("DATABASE_URL_UNPOOLED")
+    or _clean_env("POSTGRES_URL_NON_POOLING")
     or DATABASE_URL
-).strip()
+)
 DB_PATH = Path(os.getenv("PARKING_DB", ROOT / "parking.db"))
 EXPORTS = ROOT / "exports"
