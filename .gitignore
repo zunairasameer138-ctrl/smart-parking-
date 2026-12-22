@@ -1,0 +1,8 @@
+*.db
+__pycache__/
+exports/
+.venv/
+.env
+.env.*
+.vercel
+node_modules/

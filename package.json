@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "build": "node -e \"const {execSync}=require('child_process');const py=process.platform==='win32'?'python':'python3';execSync(py+' -m compileall -q backend api',{stdio:'inherit'});\" && node --check frontend/js/landing.js",
+    "start": "uvicorn backend.app.main:app --host 0.0.0.0 --port 8000",
+    "dev": "uvicorn backend.app.main:app --reload",
+    "test": "python tests_api.py"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.2",
+    "@neon/env": "^2.1.31"
+  }
+}
