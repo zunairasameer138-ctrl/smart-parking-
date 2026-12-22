@@ -13,6 +13,10 @@ if not os.getenv("PARKING_DB"):
         pass
 
 DATABASE_URL = (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip()
-DATABASE_URL_UNPOOLED = (os.getenv("DATABASE_URL_UNPOOLED") or DATABASE_URL).strip()
+DATABASE_URL_UNPOOLED = (
+    os.getenv("DATABASE_URL_UNPOOLED")
+    or os.getenv("POSTGRES_URL_NON_POOLING")
+    or DATABASE_URL
+).strip()
 DB_PATH = Path(os.getenv("PARKING_DB", ROOT / "parking.db"))
 EXPORTS = ROOT / "exports"

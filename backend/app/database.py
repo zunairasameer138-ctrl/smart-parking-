@@ -1,4 +1,5 @@
 """Database connection (Neon Lakebase Postgres via DATABASE_URL, or SQLite locally), 6 tables, and starter data."""
+import os
 import sqlite3
 from .config import DATABASE_URL, DATABASE_URL_UNPOOLED, DB_PATH
 
@@ -77,7 +78,7 @@ class _PgConn:
 
     def __init__(self, url: str):
         import psycopg
-        self._con = psycopg.connect(url, prepare_threshold=None)
+        self._con = psycopg.connect(url, prepare_threshold=None, connect_timeout=10)
         self._closed = False
 
     def execute(self, sql: str, params=()):
@@ -105,9 +106,14 @@ class _PgConn:
             pass
 
 
+_INITIALIZED = False
+
+
 def connect(path=DB_PATH):
     if DATABASE_URL:
         return _PgConn(DATABASE_URL)
+    if os.getenv("VERCEL") and not os.getenv("PARKING_DB"):
+        raise RuntimeError("DATABASE_URL is not set in Vercel Environment Variables.")
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
@@ -115,6 +121,7 @@ def connect(path=DB_PATH):
 
 
 def init_db(path=DB_PATH):
+    global _INITIALIZED
     # Use direct (unpooled) connection for schema DDL per Neon best practices.
     con = _PgConn(DATABASE_URL_UNPOOLED) if DATABASE_URL_UNPOOLED else connect(path)
     try:
@@ -130,5 +137,11 @@ def init_db(path=DB_PATH):
             con.executemany("INSERT INTO parking_slots(slot_no,vtype) VALUES(?,?) ON CONFLICT DO NOTHING", slots)
             con.execute("INSERT INTO admin(username,password) VALUES('admin','admin123') ON CONFLICT DO NOTHING")  # demo only: v2 = hashed + login screen
         con.commit()
+        _INITIALIZED = True
     finally:
         con.close()
+
+
+def ensure_db():
+    if not _INITIALIZED:
+        init_db()
