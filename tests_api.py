@@ -14,4 +14,7 @@ assert len(c.get("/api/history", params={"q": "lea"}).json()) == 1 and c.get("/a
 assert c.put("/api/rates/Car", json={"first_hour": 70, "extra_hour": 45}).status_code == 200
 assert c.post("/api/slots", json={"slot_no": "C1", "vtype": "Car"}).status_code == 400   # duplicate slot
 assert c.get("/").status_code == 200 and c.get("/app.html").status_code == 200
+health = c.get("/api/health")
+assert health.status_code == 200 and health.json()["status"] == "ok", health.text
+assert health.json()["db"] == "sqlite", health.json()
 print("All API tests passed.")

@@ -9,6 +9,7 @@
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/index?__path=/api/:path*" },
     { "source": "/docs", "destination": "/api/index?__path=/docs" },
-    { "source": "/openapi.json", "destination": "/api/index?__path=/openapi.json" }
+    { "source": "/openapi.json", "destination": "/api/index?__path=/openapi.json" },
+    { "source": "/", "destination": "/index.html" }
   ]
 }
