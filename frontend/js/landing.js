@@ -10,12 +10,24 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 const heroVideo = document.getElementById('heroBg');
 if (heroVideo) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const syncMotion = () => {
-    if (reducedMotion.matches) heroVideo.pause();
-    else heroVideo.play().catch(() => {});
+  const startVideo = () => {
+    if (reducedMotion.matches || heroVideo.dataset.loadRequested) return;
+    heroVideo.dataset.loadRequested = 'true';
+    heroVideo.preload = 'auto';
+    heroVideo.load();
+    heroVideo.play().catch(() => {});
   };
-  syncMotion();
-  reducedMotion.addEventListener('change', syncMotion);
+  const deferVideo = () => {
+    if (reducedMotion.matches) return;
+    if ('requestIdleCallback' in window) window.requestIdleCallback(startVideo, { timeout: 2000 });
+    else window.setTimeout(startVideo, 1000);
+  };
+  if (document.readyState === 'complete') deferVideo();
+  else window.addEventListener('load', deferVideo, { once: true });
+  reducedMotion.addEventListener('change', event => {
+    if (event.matches) heroVideo.pause();
+    else startVideo();
+  });
 }
 
 const ctaTitle = document.getElementById('ctaTitle');
